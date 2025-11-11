@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Consultas - Sistema Médico{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-calendar-check"></i> Consultas</h1>
+    <p class="subtitle">Gerenciamento de agendamentos e consultas</p>
+</div>
+
+<!-- Filter Tabs -->
+<div class="filter-tabs">
+    <button class="tab-btn active" data-filter="all">Todas</button>
+    <button class="tab-btn" data-filter="agendada">Agendadas</button>
+    <button class="tab-btn" data-filter="confirmada">Confirmadas</button>
+    <button class="tab-btn" data-filter="hoje">Hoje</button>
+</div>
+
+<!-- Appointments List -->
+<div class="content-section">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Paciente</th>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>Tipo</th>
+                    <th>Médico</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consulta in consultas %}
+                <tr data-status="{{ consulta.status.lower() }}">
+                    <td>#{{ consulta.id }}</td>
+                    <td>
+                        <div class="patient-cell">
+                            <i class="fas fa-user-circle"></i>
+                            <span>{{ consulta.paciente }}</span>
+                        </div>
+                    </td>
+                    <td>{{ format_date(consulta.data) }}</td>
+                    <td><strong>{{ consulta.hora }}</strong></td>
+                    <td>
+                        <span class="consultation-type">
+                            <i class="fas fa-stethoscope"></i>
+                            {{ consulta.tipo }}
+                        </span>
+                    </td>
+                    <td>{{ consulta.medico }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if consulta.status == 'Confirmada' else 'info' }}">
+                            {{ consulta.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="Ver detalhes">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon btn-danger" title="Cancelar">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Calendar View (Optional) -->
+<div class="calendar-section">
+    <h2><i class="fas fa-calendar-alt"></i> Visualização de Calendário</h2>
+    <div class="calendar-placeholder">
+        <p>Calendário interativo será implementado aqui</p>
+        <i class="fas fa-calendar fa-3x"></i>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filtro de consultas
+    const filterButtons = document.querySelectorAll('.tab-btn');
+    const rows = document.querySelectorAll('.data-table tbody tr');
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active class from all buttons
+            filterButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.getAttribute('data-filter');
+
+            rows.forEach(row => {
+                if (filter === 'all') {
+                    row.style.display = '';
+                } else {
+                    const status = row.getAttribute('data-status');
+                    row.style.display = status === filter ? '' : 'none';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Pacientes - Sistema Médico{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-users"></i> Pacientes</h1>
+    <p class="subtitle">Gerenciamento de pacientes cadastrados</p>
+</div>
+
+<!-- Search and Filter -->
+<div class="search-section">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Buscar paciente por nome, email ou telefone...">
+    </div>
+    <button class="btn btn-primary">
+        <i class="fas fa-user-plus"></i>
+        Novo Paciente
+    </button>
+</div>
+
+<!-- Patients Grid -->
+<div class="patients-grid">
+    {% for paciente in pacientes %}
+    <div class="patient-card">
+        <div class="patient-header">
+            <div class="patient-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="patient-info">
+                <h3>{{ paciente.nome }}</h3>
+                <p class="patient-age">{{ paciente.idade }} anos</p>
+            </div>
+        </div>
+
+        <div class="patient-details">
+            <div class="detail-item">
+                <i class="fas fa-phone"></i>
+                <span>{{ paciente.telefone }}</span>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-envelope"></i>
+                <span>{{ paciente.email }}</span>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-calendar"></i>
+                <span>Última consulta: {{ format_date(paciente.ultima_consulta) }}</span>
+            </div>
+            <div class="detail-item highlight">
+                <i class="fas fa-calendar-check"></i>
+                <span>Próximo agendamento: {{ format_date(paciente.proximo_agendamento) }}</span>
+            </div>
+        </div>
+
+        <div class="patient-actions">
+            <a href="{{ url_for('detalhes_paciente', paciente_id=paciente.id) }}" class="btn btn-small btn-secondary">
+                <i class="fas fa-eye"></i> Ver Detalhes
+            </a>
+            <button class="btn btn-small btn-primary">
+                <i class="fas fa-edit"></i> Editar
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Alternative Table View -->
+<div class="table-view" style="display: none;">
+    <div class="content-section">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Idade</th>
+                        <th>Telefone</th>
+                        <th>Email</th>
+                        <th>Última Consulta</th>
+                        <th>Próximo Agendamento</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paciente in pacientes %}
+                    <tr>
+                        <td>
+                            <div class="patient-cell">
+                                <i class="fas fa-user-circle"></i>
+                                <span>{{ paciente.nome }}</span>
+                            </div>
+                        </td>
+                        <td>{{ paciente.idade }}</td>
+                        <td>{{ paciente.telefone }}</td>
+                        <td>{{ paciente.email }}</td>
+                        <td>{{ format_date(paciente.ultima_consulta) }}</td>
+                        <td>{{ format_date(paciente.proximo_agendamento) }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('detalhes_paciente', paciente_id=paciente.id) }}" class="btn-icon" title="Ver detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn-icon" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Busca de pacientes em tempo real
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const patientCards = document.querySelectorAll('.patient-card');
+
+        patientCards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

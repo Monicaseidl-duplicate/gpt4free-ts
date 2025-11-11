@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Agendar Consulta - Sistema Médico{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-calendar-plus"></i> Agendar Consulta</h1>
+    <p class="subtitle">Preencha os dados para agendar uma nova consulta</p>
+</div>
+
+<div class="form-container">
+    <form id="agendarForm" class="appointment-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="paciente">
+                    <i class="fas fa-user"></i>
+                    Paciente
+                </label>
+                <select id="paciente" name="paciente" required>
+                    <option value="">Selecione um paciente</option>
+                    {% for paciente in pacientes %}
+                    <option value="{{ paciente.nome }}">{{ paciente.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="medico">
+                    <i class="fas fa-user-md"></i>
+                    Médico
+                </label>
+                <select id="medico" name="medico" required>
+                    <option value="">Selecione um médico</option>
+                    {% for medico in medicos %}
+                    <option value="{{ medico.nome }}">{{ medico.nome }} - {{ medico.especialidade }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="data">
+                    <i class="fas fa-calendar"></i>
+                    Data
+                </label>
+                <input type="date" id="data" name="data" required>
+            </div>
+
+            <div class="form-group">
+                <label for="hora">
+                    <i class="fas fa-clock"></i>
+                    Hora
+                </label>
+                <input type="time" id="hora" name="hora" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="tipo">
+                <i class="fas fa-stethoscope"></i>
+                Tipo de Consulta
+            </label>
+            <select id="tipo" name="tipo" required>
+                <option value="">Selecione o tipo</option>
+                <option value="Consulta de Rotina">Consulta de Rotina</option>
+                <option value="Retorno">Retorno</option>
+                <option value="Exame">Exame</option>
+                <option value="Urgência">Urgência</option>
+                <option value="Check-up">Check-up</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="observacoes">
+                <i class="fas fa-notes-medical"></i>
+                Observações
+            </label>
+            <textarea id="observacoes" name="observacoes" rows="4" placeholder="Informações adicionais sobre a consulta..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-check"></i>
+                Confirmar Agendamento
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Availability Calendar -->
+<div class="availability-section">
+    <h2><i class="fas fa-calendar-check"></i> Horários Disponíveis</h2>
+    <div class="availability-grid">
+        <div class="time-slot available">
+            <i class="fas fa-circle"></i>
+            <span>09:00</span>
+        </div>
+        <div class="time-slot available">
+            <i class="fas fa-circle"></i>
+            <span>10:00</span>
+        </div>
+        <div class="time-slot occupied">
+            <i class="fas fa-circle"></i>
+            <span>11:00</span>
+        </div>
+        <div class="time-slot available">
+            <i class="fas fa-circle"></i>
+            <span>14:00</span>
+        </div>
+        <div class="time-slot available">
+            <i class="fas fa-circle"></i>
+            <span>15:00</span>
+        </div>
+        <div class="time-slot occupied">
+            <i class="fas fa-circle"></i>
+            <span>16:00</span>
+        </div>
+    </div>
+    <div class="legend">
+        <span><i class="fas fa-circle available"></i> Disponível</span>
+        <span><i class="fas fa-circle occupied"></i> Ocupado</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Define a data mínima como hoje
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('data').setAttribute('min', today);
+
+    // Formulário de agendamento
+    document.getElementById('agendarForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = {
+            paciente: document.getElementById('paciente').value,
+            medico: document.getElementById('medico').value,
+            data: document.getElementById('data').value,
+            hora: document.getElementById('hora').value,
+            tipo: document.getElementById('tipo').value,
+            observacoes: document.getElementById('observacoes').value
+        };
+
+        try {
+            const response = await fetch('/api/agendar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('Consulta agendada com sucesso!');
+                window.location.href = '/consultas';
+            } else {
+                alert('Erro ao agendar consulta. Tente novamente.');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao processar agendamento.');
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ paciente.nome }} - Detalhes do Paciente{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('lista_pacientes') }}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+        <h1><i class="fas fa-user"></i> {{ paciente.nome }}</h1>
+        <p class="subtitle">Informações detalhadas do paciente</p>
+    </div>
+    <button class="btn btn-primary">
+        <i class="fas fa-edit"></i>
+        Editar Paciente
+    </button>
+</div>
+
+<div class="patient-details-container">
+    <div class="details-card">
+        <h2><i class="fas fa-info-circle"></i> Informações Pessoais</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="label">Nome Completo:</span>
+                <span class="value">{{ paciente.nome }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Idade:</span>
+                <span class="value">{{ paciente.idade }} anos</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Telefone:</span>
+                <span class="value">{{ paciente.telefone }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Email:</span>
+                <span class="value">{{ paciente.email }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="details-card">
+        <h2><i class="fas fa-calendar-alt"></i> Histórico de Consultas</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="label">Última Consulta:</span>
+                <span class="value">{{ format_date(paciente.ultima_consulta) }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Próximo Agendamento:</span>
+                <span class="value highlight">{{ format_date(paciente.proximo_agendamento) }}</span>
+            </div>
+        </div>
+
+        <button class="btn btn-primary">
+            <i class="fas fa-calendar-plus"></i>
+            Agendar Nova Consulta
+        </button>
+    </div>
+</div>
+{% endblock %}
